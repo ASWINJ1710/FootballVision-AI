@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+:root {
+  --fv-in: #10704a;
+  --fv-mid: #0a2a35;
+  --fv-out: #040a14;
+  --fv-accent: #7dfaa8;
+  --fv-accent-dim: #9ff0e2;
+  --fv-surface: #07111e;
+  --fv-surface-elevated: #0b1929;
+  --fv-border: rgba(255, 255, 255, 0.1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--fv-out);
+    color: #ffffff;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--fv-out);
+    overflow-x: hidden;
+  }
+}
+
+.font-brand {
+  font-family: 'Russo One', Impact, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.font-display {
+  font-family: 'Galada', cursive;
+}
+
+.font-ui {
+  font-family: 'Manrope', 'Inter', sans-serif;
+}
+
+/* Hero radial backdrop */
+.fv-hero-bg {
+  background: radial-gradient(circle at center, var(--fv-in), var(--fv-mid) 50%, var(--fv-out));
+  transition: background 1.2s ease-in-out;
+}
+
+/* App shell subtle pitch-navy backdrop */
+.fv-app-bg {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 112, 74, 0.22), transparent 65%),
+    radial-gradient(ellipse 60% 40% at 90% 10%, rgba(10, 42, 53, 0.35), transparent 60%),
+    #040a14;
+}
+
+/* Selective glassmorphism matching hero design */
+.fv-glass {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.fv-glass-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.fv-card {
+  background: rgba(10, 24, 38, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.fv-card-hover {
+  transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
+}
+
+.fv-card-hover:hover {
+  border-color: rgba(125, 250, 168, 0.35);
+  background: rgba(12, 30, 46, 0.85);
+}
+
+/* Hero photo edge mask & animations */
+.fv-photo-poster {
+  -webkit-mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent),
+    linear-gradient(transparent, #000 8% 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+@keyframes fv-stage-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fv-stage-bob {
+  50% {
+    transform: translateY(-18px);
+  }
+}
+
+@keyframes fv-bubble-up {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translate(30px, -110vh);
+    opacity: 0;
+  }
+}
+
+.fv-stage-anim {
+  opacity: 0;
+  animation: fv-stage-in 1.4s 0.2s forwards, fv-stage-bob 6s ease-in-out infinite;
+}
+
+.fv-bubble {
+  position: absolute;
+  bottom: -40px;
+  border-radius: 50%;
+  animation: fv-bubble-up linear forwards;
+  pointer-events: none;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #040a14;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(125, 250, 168, 0.4);
+}

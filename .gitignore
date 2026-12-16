@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+media/
+outputs/
+ml_models/
+datasets/
+node_modules/
+dist/

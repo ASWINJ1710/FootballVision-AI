@@ -1,0 +1,11 @@
+Django
+djangorestframework
+django-cors-headers
+opencv-python
+numpy
+pandas
+scipy
+Pillow
+python-dotenv
+tqdm
+PyYAML
