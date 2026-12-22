@@ -8,3 +8,6 @@ ml_models/
 datasets/
 node_modules/
 dist/
+
+# Temporary test files
+frontend/footballvision_test_match_id.txt
