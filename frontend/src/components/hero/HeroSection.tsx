@@ -221,9 +221,7 @@ export const HeroSection: React.FC<{ onExploreFeatures: () => void }> = ({
             animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
             exit={{ opacity: 0, scale: 0.9, filter: 'blur(12px)' }}
             transition={{ duration: 0.55, ease: 'easeOut' }}
-            className={`h-[60vh] lg:h-[calc(100vh-6rem)] max-w-[92vw] lg:max-w-[46vw] object-contain object-bottom drop-shadow-[0_25px_30px_rgba(0,0,0,0.55)] ${
-              mode === 0 ? 'fv-photo-poster' : ''
-            }`}
+            className="h-[60vh] lg:h-[calc(100vh-6rem)] max-w-[92vw] lg:max-w-[46vw] object-contain object-bottom fv-photo-poster"
           />
         </AnimatePresence>
       </div>

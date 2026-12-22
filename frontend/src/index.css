@@ -84,12 +84,20 @@
   background: rgba(12, 30, 46, 0.85);
 }
 
-/* Hero photo edge mask & animations */
+/* Hero squad poster seamless blend into dark emerald stadium backdrop */
 .fv-photo-poster {
-  -webkit-mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent),
-    linear-gradient(transparent, #000 8% 88%, transparent);
+  -webkit-mask-image:
+    radial-gradient(ellipse 72% 84% at 50% 48%, #000 50%, rgba(0, 0, 0, 0.72) 72%, transparent 96%),
+    linear-gradient(180deg, transparent 0%, #000 8%, #000 84%, transparent 100%);
   -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 72% 84% at 50% 48%, #000 50%, rgba(0, 0, 0, 0.72) 72%, transparent 96%),
+    linear-gradient(180deg, transparent 0%, #000 8%, #000 84%, transparent 100%);
   mask-composite: intersect;
+  filter: contrast(1.08) saturate(1.1) brightness(0.92)
+    drop-shadow(0 0 38px rgba(125, 250, 168, 0.2))
+    drop-shadow(0 28px 42px rgba(0, 0, 0, 0.75));
+  border-radius: 28px;
 }
 
 @keyframes fv-stage-in {

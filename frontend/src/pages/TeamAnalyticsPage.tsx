@@ -1,116 +1,116 @@
-import React, { useState } from 'react';
-import { DEMO_TEAM_ANALYTICS } from '../data/demoData';
-import { TacticalPitch } from '../components/football-pitch/TacticalPitch';
-import { DataSourceBadge } from '../components/common/StatusBadge';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { BarChart3, Loader2, UploadCloud } from 'lucide-react';
+import { fetchAnalysisJobs, type LiveAnalysisJob } from '../api/analysis';
 
 export const TeamAnalyticsPage: React.FC = () => {
-  const [side, setSide] = useState<'home' | 'away'>('home');
-  const home = DEMO_TEAM_ANALYTICS.home;
-  const away = DEMO_TEAM_ANALYTICS.away;
-  const active = DEMO_TEAM_ANALYTICS[side];
+  const [jobs, setJobs] = useState<LiveAnalysisJob[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const comparisons = [
-    { label: 'Possession %', home: home.possessionPct, away: away.possessionPct, unit: '%' },
-    { label: 'Pass Accuracy', home: home.passAccuracyPct, away: away.passAccuracyPct, unit: '%' },
-    { label: 'Expected Goals (xG)', home: home.xg, away: away.xg, unit: '' },
-    { label: 'Total Shots', home: home.shotsTotal, away: away.shotsTotal, unit: '' },
-    { label: 'High Turnovers', home: home.highTurnovers, away: away.highTurnovers, unit: '' },
-    { label: 'Ball Recoveries', home: home.recoveries, away: away.recoveries, unit: '' },
-  ];
+  useEffect(() => {
+    fetchAnalysisJobs().then((res) => {
+      setJobs(res.isLive ? res.jobs.filter((j) => j.status === 'completed') : []);
+      setLoading(false);
+    });
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="fv-card rounded-2xl p-10 flex items-center justify-center gap-3 text-white/70">
+        <Loader2 className="h-5 w-5 animate-spin text-[#7dfaa8]" />
+        Loading team analytics...
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <div className="fv-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex gap-2">
-          {(['home', 'away'] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setSide(t)}
-              className={`rounded-xl px-4 py-2 text-xs font-ui font-semibold transition ${
-                side === t
-                  ? 'bg-[#7dfaa8] text-[#04170f] font-bold'
-                  : 'border border-white/10 bg-white/[0.04] text-white/75 hover:bg-white/10'
-              }`}
-            >
-              {DEMO_TEAM_ANALYTICS[t].name} ({DEMO_TEAM_ANALYTICS[t].formation})
-            </button>
-          ))}
-        </div>
-        <DataSourceBadge mode="demo" />
+      <div>
+        <h1 className="font-ui text-xl font-bold text-white">Team A vs Team B Analytics</h1>
+        <p className="text-xs text-white/55 mt-0.5">
+          Teams automatically separated by jersey shirt color; possession &amp; touches come from real tracking.
+        </p>
       </div>
 
-      {/* Team Summary Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          { label: 'Possession', value: `${active.possessionPct}%`, sub: `Formation ${active.formation}` },
-          { label: 'Passing Accuracy', value: `${active.passAccuracyPct}%`, sub: `${active.totalPasses} total passes` },
-          { label: 'Attacking Output', value: `${active.xg} xG`, sub: `${active.shotsOnTarget}/${active.shotsTotal} shots on target` },
-          { label: 'Defensive PPDA', value: String(active.ppda), sub: `${active.recoveries} recoveries` },
-        ].map((card) => (
-          <div key={card.label} className="fv-card rounded-2xl p-5">
-            <span className="text-xs font-semibold text-white/55 font-ui">{card.label}</span>
-            <div className="mt-2 font-ui text-2xl font-bold text-white">{card.value}</div>
-            <div className="mt-1 text-xs text-white/50">{card.sub}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* Passing Network & Head-to-Head Bars */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="fv-card rounded-2xl p-5 space-y-3">
-          <div>
-            <h2 className="font-ui text-base font-bold text-white">
-              {active.name} Passing Network
-            </h2>
-            <p className="text-xs text-white/50">
-              Node size reflects touches; edge thickness reflects pass frequency
-            </p>
-          </div>
-          <TacticalPitch
-            teamData={active}
-            showPassingNetwork
-            accentColor={side === 'home' ? '#7dfaa8' : '#38bdf8'}
-          />
+      {jobs.length === 0 ? (
+        <div className="fv-card rounded-2xl p-12 text-center space-y-3">
+          <BarChart3 className="mx-auto h-10 w-10 text-white/25" />
+          <p className="text-sm text-white/70 font-medium">No analyzed data available yet</p>
+          <Link
+            to="/upload"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#7dfaa8] px-4 py-2 text-xs font-bold text-[#04170f]"
+          >
+            <UploadCloud className="h-4 w-4" />
+            Upload Video
+          </Link>
         </div>
+      ) : (
+        <div className="space-y-4">
+          {jobs.map((j) => {
+            const p = j.summary?.possession;
+            const c = j.summary?.team_colors || { team_A: '#28A0FF', team_B: '#F54B3C' };
+            const stats = j.summary?.player_stats || [];
+            const touchesA = stats
+              .filter((s) => s.team === 'team_A')
+              .reduce((acc, s) => acc + s.ball_touches, 0);
+            const touchesB = stats
+              .filter((s) => s.team === 'team_B')
+              .reduce((acc, s) => acc + s.ball_touches, 0);
 
-        <div className="fv-card rounded-2xl p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-ui text-base font-bold text-white">
-              Attacking &amp; Defensive Comparison
-            </h2>
-            <span className="text-xs text-white/50">
-              {home.name} vs {away.name}
-            </span>
-          </div>
-
-          <div className="space-y-4 pt-1">
-            {comparisons.map((row) => {
-              const total = row.home + row.away || 1;
-              const homePct = (row.home / total) * 100;
-              return (
-                <div key={row.label} className="space-y-1.5">
-                  <div className="flex justify-between text-xs font-semibold">
-                    <span className="text-[#7dfaa8]">
-                      {row.home}
-                      {row.unit}
-                    </span>
-                    <span className="text-white/70">{row.label}</span>
-                    <span className="text-sky-300">
-                      {row.away}
-                      {row.unit}
-                    </span>
-                  </div>
-                  <div className="flex h-2 w-full overflow-hidden rounded-full bg-white/10">
-                    <div className="bg-[#7dfaa8]" style={{ width: `${homePct}%` }} />
-                    <div className="bg-sky-400 flex-1" />
-                  </div>
+            return (
+              <div key={j.id} className="fv-card rounded-2xl p-5 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-bold text-white truncate">
+                    {j.video_filename || j.match_title}
+                  </p>
+                  <Link to={`/analysis?job=${j.id}`} className="text-xs text-[#7dfaa8] hover:underline">
+                    Open Video
+                  </Link>
                 </div>
-              );
-            })}
-          </div>
+
+                {p && p.total_possessed_frames > 0 ? (
+                  <>
+                    <div className="grid grid-cols-2 gap-3 text-xs">
+                      <div className="rounded-xl bg-white/[0.04] p-3 flex items-center justify-between">
+                        <span className="flex items-center gap-2">
+                          <span
+                            className="h-3.5 w-3.5 rounded-full border border-white/40"
+                            style={{ backgroundColor: c.team_A }}
+                          />
+                          Team A
+                        </span>
+                        <span className="font-bold text-white">
+                          {p.team_A_pct}% • {touchesA} touches
+                        </span>
+                      </div>
+                      <div className="rounded-xl bg-white/[0.04] p-3 flex items-center justify-between">
+                        <span className="flex items-center gap-2">
+                          <span
+                            className="h-3.5 w-3.5 rounded-full border border-white/40"
+                            style={{ backgroundColor: c.team_B }}
+                          />
+                          Team B
+                        </span>
+                        <span className="font-bold text-white">
+                          {p.team_B_pct}% • {touchesB} touches
+                        </span>
+                      </div>
+                    </div>
+                    <div className="h-3 w-full overflow-hidden rounded-full bg-white/10 flex">
+                      <div style={{ width: `${p.team_A_pct ?? 0}%`, backgroundColor: c.team_A }} />
+                      <div style={{ width: `${p.team_B_pct ?? 0}%`, backgroundColor: c.team_B }} />
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-xs text-white/50">
+                    Re-run analysis on this video to generate Team A vs Team B shirt-color possession &amp; touches.
+                  </p>
+                )}
+              </div>
+            );
+          })}
         </div>
-      </div>
+      )}
     </div>
   );
 };
